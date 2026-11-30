@@ -10,6 +10,7 @@
     ] ++ (with pkgs;[
       gdb
       nix-ld
+      patchelf
     ]);
 
     programs.nix-ld = {
@@ -17,7 +18,52 @@
       libraries = lib.mkAfter (with pkgs; [
         SDL2
         fontconfig
-      ]);
-    };
+
+            # Existing
+            SDL2
+            fontconfig
+
+      # Chromium / GTK
+      glib
+      gtk3
+      atk
+      at-spi2-atk
+      at-spi2-core
+      pango
+      cairo
+      gdk-pixbuf
+      harfbuzz
+      freetype
+
+      # NSS / networking
+      nss
+      nspr
+      dbus
+      cups
+      expat
+
+      # X11
+      libx11
+      libxcomposite
+      libxdamage
+      libxext
+      libxfixes
+      libxrandr
+      libxcb
+      libxscrnsaver
+      libxkbcommon
+
+      # Graphics
+      libgbm
+      libdrm
+      libGL
+      mesa
+
+      # System
+      udev
+      alsa-lib
+      systemd
+  ]);
+};
   };
 }

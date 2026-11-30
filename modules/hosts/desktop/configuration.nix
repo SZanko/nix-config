@@ -19,7 +19,7 @@
       #radicle
       esp-idf
       #logitech
-      
+      llm
     ];
 
     # Enable networking
