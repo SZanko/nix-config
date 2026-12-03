@@ -13,6 +13,8 @@
       unstable.claude-code-router
       unstable.claude-monitor
       unstable.claude-mergetool
+      unstable.socat
+      unstable.bubblewrap
     ];
     
   };

@@ -4,10 +4,6 @@
 {
   flake.modules.nixos.plymouth = { pkgs, ... }: {
     boot = {
-      initrd = {
-        verbose = false;
-        systemd.enable = true;
-      };
       plymouth = {
         enable = true;
         theme = "dragon";

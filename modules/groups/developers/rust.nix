@@ -27,7 +27,7 @@
       cargo-generate
       sccache
       avrdude
-      avrdudess
+      #avrdudess
       ravedude
       esptool
       espup

@@ -8,11 +8,10 @@
         tctiEnvironment.enable = true;
       };
       chromiumSuidSandbox.enable = false; # use flatpak chromium instead
-      unprivilegedUsernsClone = false;
-      apparmor = {
-        enable = true;
-        enableCache = true;
-      };
+      #apparmor = {
+      #  enable = true;
+      #  enableCache = true;
+      #};
     };
   };
 }
