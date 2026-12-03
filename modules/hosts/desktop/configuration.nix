@@ -20,6 +20,7 @@
       esp-idf
       #logitech
       llm
+      kde
     ];
 
     # Enable networking

@@ -10,7 +10,7 @@
       system-cli
       browser
       printing
-      gnome
+      #gnome
       office
       pipewire
       fonts

@@ -13,6 +13,7 @@
       logitech
       #neo4j-dev
 #spark-dev
+      gnome
     ];
 
     # Enable networking
