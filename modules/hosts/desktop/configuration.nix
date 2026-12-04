@@ -20,7 +20,9 @@
       esp-idf
       #logitech
       llm
-      kde
+      #kde
+      #cosmic
+      gnome
     ];
 
     # Enable networking

@@ -12,6 +12,7 @@
       dina-font
       proggyfonts
       font-misc-misc
+      hack-font
     ]
       ++ builtins.filter lib.attrsets.isDerivation (builtins.attrValues pkgs.nerd-fonts);
   };
