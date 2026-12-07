@@ -74,6 +74,11 @@
           gnome-font-viewer
         ];
       };
+
+      systemPackages = with pkgs; [
+        gnome-tweaks
+        gnomeExtensions.desktop-automation
+      ];
     };
 
   };

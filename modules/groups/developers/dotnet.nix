@@ -11,7 +11,7 @@
         packages = [
           "com.jetbrains.Rider"
           "runtime/org.freedesktop.Sdk.Extension.dotnet10/x86_64/25.08"
-          "runtime/org.freedesktop.Sdk.Extension.dotnet8/x86_64/25.08"
+          "runtime/org.freedesktop.Sdk.Extension.dotnet10/x86_64/26.08"
         ];
       };
     };

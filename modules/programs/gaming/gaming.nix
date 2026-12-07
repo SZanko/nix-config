@@ -25,6 +25,7 @@
           "io.github.limo_app.limo"
           "io.github.loot.loot"
           "io.github.spacingbat3.webcord"
+          "com.usebottles.bottles"
         ];
       };
     };

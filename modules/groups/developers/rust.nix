@@ -47,6 +47,11 @@
       flatpak = {
         packages = [
           "com.jetbrains.RustRover"
+
+          "runtime/org.freedesktop.Sdk.Extension.llvm23/x86_64/26.08"
+          "runtime/org.freedesktop.Sdk.Extension.mingw-w64/x86_64/26.08"
+          "runtime/org.freedesktop.Sdk.Extension.rust-stable/x86_64/26.08"
+
           "runtime/org.freedesktop.Sdk.Extension.llvm21/x86_64/25.08"
           "runtime/org.freedesktop.Sdk.Extension.mingw-w64/x86_64/25.08"
           "runtime/org.freedesktop.Sdk.Extension.rust-stable/x86_64/25.08"
