@@ -1,7 +1,7 @@
 {
   flake.modules.nixos.python = { pkgs, ... }: {
     environment.systemPackages = with pkgs; [
-      unstable.jetbrains.pycharm
+      unstable.pycharm
       ruff
       ty
       uv

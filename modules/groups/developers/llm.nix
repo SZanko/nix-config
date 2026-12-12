@@ -6,6 +6,7 @@
     environment.systemPackages = with pkgs; [
       nur.repos.hol1kgmg.herdr
       inputs.claude-desktop-nix.packages.${pkgs.stdenv.hostPlatform.system}.default
+      clojure-mcp-light
     ] 
     ++ (with pkgs.unstable; [
       opencode-desktop
@@ -23,7 +24,6 @@
       # mcp
       azure-mcp
       github-mcp-server
-      clojure-mcp-light
       aks-mcp-server
       mcp-gateway
       mcp-language-server

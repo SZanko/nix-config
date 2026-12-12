@@ -65,6 +65,10 @@
       url = "github:icewind1991/nvidia-patch-nixos";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    redlib = {
+      url = "github:Nachtalb/redlib";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
     secrets = {
       url = "path:./secrets";
       flake = false;

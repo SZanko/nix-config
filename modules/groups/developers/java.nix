@@ -9,7 +9,7 @@
     environment.systemPackages = with pkgs; [
       gradle
       maven
-      jetbrains.idea
+      intellij-idea
     ];
 
     # Kotlin Profiler without Root
