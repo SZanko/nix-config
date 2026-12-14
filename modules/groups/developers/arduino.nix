@@ -7,5 +7,6 @@
       arduino-ide
       python3
     ];
+
   };
 }

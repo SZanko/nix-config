@@ -28,6 +28,7 @@
         "https://crane.cachix.org"
         "https://szanko.cachix.org"
         "https://devenv.cachix.org"
+        "https://nix-on-droid.cachix.org"
       ];
 
       trusted-public-keys = [
@@ -38,6 +39,7 @@
         "szanko.cachix.org-1:uyQ8WePh9+ex84PyjpdUIXRj5UYlXSCJ5ojECIwIkWw="
         "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs=" 
         "devenv.cachix.org-1:w1cLUi8dv3hnoSPGAuibQv+f9TZLr6cv/Hm9XgU50cw="
+        "nix-on-droid.cachix.org-1:56snoMJTXmDRC1Ei24CmKoUqvHJ9XCp+nidK7qkMQrU="
       ];
 
       experimental-features = [

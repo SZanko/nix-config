@@ -31,6 +31,20 @@
       };
     };
 
+    mkNixOnDroid = hostSystem: name: {
+      ${name} = inputs.nix-on-droid.lib.nixOnDroidConfiguration {
+        pkgs = import inputs.nixpkgs {
+          system = hostSystem;
+          config.allowUnfree = true;
+          overlays = [ inputs.nix-on-droid.overlays.default ];
+        };
+        #home-manager-path = inputs.home-manager.outPath;
+        modules = [
+          inputs.self.modules.nixOnDroid.${name}
+        ];
+      };
+    };
+
     #mkHomeManager = system: name: {
     #  ${name} = inputs.home-manager.lib.homeManagerConfiguration {
     #    pkgs = inputs.nixpkgs.legacyPackages.${system};

@@ -45,6 +45,10 @@ in
           config.services.kubo.group
         ];
 
+        openssh.authorizedKeys.keys = [
+          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIFiiQSjkPN2f2IqXAGgQdpJBHITEmw7txarc3ixHJI2 nix-on-droid@localhost"
+        ];
+
         packages = [
 
         ];
