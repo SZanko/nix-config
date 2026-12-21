@@ -45,18 +45,23 @@ jobs:
 
   eval:
     name: eval ${{ matrix.host }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         include:
           - host: desktop
+            runner: ubuntu-latest
             attr: nixosConfigurations.desktop.config.system.build.toplevel
           - host: laptop
+            runner: ubuntu-latest
             attr: nixosConfigurations.laptop.config.system.build.toplevel
-          # aarch64-linux; only evaluated and dry-run planned on the x86_64 runner.
+          # nix-on-droid is aarch64-linux and builds derivations during
+          # evaluation (import-from-derivation), which an x86_64 runner
+          # cannot do, so evaluate it on a native arm64 runner.
           - host: phone
+            runner: ubuntu-24.04-arm
             attr: nixOnDroidConfigurations.phone.activationPackage
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
