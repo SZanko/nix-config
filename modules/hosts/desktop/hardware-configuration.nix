@@ -12,6 +12,13 @@
   
     fileSystems."/home".neededForBoot = true;
 
+    # The /data and /downloads subvolume roots (see disko.nix) are created
+    # owned by root; hand them to the user once they are mounted.
+    systemd.tmpfiles.rules = [
+      "d /home/stefan/Dokumente/Data 0755 stefan users -"
+      "d /home/stefan/Downloads 0755 stefan users -"
+    ];
+
     networking.useDHCP = lib.mkDefault true;
   };
 }

@@ -35,10 +35,19 @@
         "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
         "szanko.cachix.org-1:uyQ8WePh9+ex84PyjpdUIXRj5UYlXSCJ5ojECIwIkWw="
       ];
+      # Local builds fail inside proot on Android ("getting pseudoterminal
+      # attributes: Permission denied"), so every build goes to the desktop
+      # (aarch64-linux via binfmt emulation). max-jobs = 0 also forces
+      # preferLocalBuild derivations to the remote builder.
+      # Needs ~/.ssh/id_ed25519 on the phone (no passphrase) authorized for
+      # stefan@stefan-pc, with the host key already in ~/.ssh/known_hosts.
       extraOptions = ''
         experimental-features = nix-command flakes
         warn-dirty = false
         keep-outputs = true
+        max-jobs = 0
+        builders = ssh-ng://stefan@stefan-pc aarch64-linux /data/data/com.termux.nix/files/home/.ssh/id_ed25519 4 1 big-parallel
+        builders-use-substitutes = true
       '';
     };
 
