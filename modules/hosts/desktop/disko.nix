@@ -60,6 +60,18 @@
                         mountpoint = "/.swapvol";
                         swap.swapfile.size = "20G";
                       };
+                      # Extra space for /home, which lives on the (fuller) NVMe drive.
+                      # On an existing install, create them once by hand before rebuilding:
+                      #   sudo mount -o subvolid=5 /dev/mapper/cryptedRoot /mnt
+                      #   sudo btrfs subvolume create /mnt/data /mnt/downloads && sudo umount /mnt
+                      "/data" = {
+                        mountpoint = "/home/stefan/Dokumente/Data";
+                        mountOptions = [ "compress=zstd" "noatime" "nofail" ];
+                      };
+                      "/downloads" = {
+                        mountpoint = "/home/stefan/Downloads";
+                        mountOptions = [ "compress=zstd" "noatime" "nofail" ];
+                      };
                     };
                   };
                 };
