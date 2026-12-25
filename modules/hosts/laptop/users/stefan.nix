@@ -7,7 +7,8 @@
       stefan
       rust
       dotnet-dev
-      arduino
+      #arduino
+      python
     ];
 
 

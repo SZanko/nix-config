@@ -36,7 +36,7 @@
       };
 
       systemPackages = with pkgs; [
-        jetbrains.pycharm
+        #pycharm
       ];
     };
 

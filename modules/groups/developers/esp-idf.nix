@@ -6,7 +6,7 @@
   in
   {
     nixpkgs.config.permittedInsecurePackages = [
-      "python3.13-ecdsa-0.19.2"
+        # "python3.13-ecdsa-0.19.2"
     ];
 
     environment.systemPackages = with pkgs; [

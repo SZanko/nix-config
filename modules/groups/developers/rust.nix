@@ -7,7 +7,7 @@
     ];
 
     nixpkgs.config.permittedInsecurePackages = [
-      "python3.13-ecdsa-0.19.2" # esptool
+      # "python3.13-ecdsa-0.19.2" # esptool
     ];
 
 
