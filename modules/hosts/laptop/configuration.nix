@@ -14,7 +14,21 @@
       #neo4j-dev
 #spark-dev
       gnome
+      remap-caps-to-escape
     ];
+
+    services = {
+      fprintd.enable = true;
+      pcscd.enable = true;
+      printing.drivers = with pkgs; [
+        gutenprint
+        gutenprintBin
+        cups-filters
+        cups-browsed
+      ];
+    };
+
+    virtualisation.waydroid.enable = true;
 
     # Enable networking
     networking = {
