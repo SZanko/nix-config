@@ -21,8 +21,9 @@ concurrency:
 
 env:
   # The `secrets` flake input is `path:./secrets`, a local, untracked directory
-  # that does not exist in a CI checkout. No module reads it today, so point it
-  # at an empty directory to keep evaluation independent of it.
+  # that does not exist in a CI checkout. Point it at a directory holding only a
+  # placeholder secrets.yaml: vpsfree sets sops.defaultSopsFile to it, and
+  # sops-nix checks at eval time that the file exists (contents are not read).
   NIX_FLAGS: >-
     --override-input secrets path:/tmp/ci-empty-secrets
     --print-build-logs
@@ -37,7 +38,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
       - name: Prepare empty secrets input
-        run: mkdir -p /tmp/ci-empty-secrets
+        run: mkdir -p /tmp/ci-empty-secrets && echo "{}" > /tmp/ci-empty-secrets/secrets.yaml
       - name: Show flake inputs
         run: nix flake metadata $NIX_FLAGS
       - name: nix flake check
@@ -55,6 +56,8 @@ jobs:
             attr: nixosConfigurations.desktop.config.system.build.toplevel
           - host: laptop
             attr: nixosConfigurations.laptop.config.system.build.toplevel
+          - host: vpsfree
+            attr: nixosConfigurations.vpsfree.config.system.build.toplevel
           # aarch64-linux; only evaluated and dry-run planned on the x86_64 runner.
           # nix-on-droid hardcodes the store path of its prebuilt proot-static
           # binary and turns it into a package via builtins.storePath, which
@@ -72,7 +75,7 @@ jobs:
             extra-substituters = https://nix-on-droid.cachix.org
             extra-trusted-public-keys = nix-on-droid.cachix.org-1:56snoMJTXmDRC1Ei24CmKoUqvHJ9XCp+nidK7qkMQrU=
       - name: Prepare empty secrets input
-        run: mkdir -p /tmp/ci-empty-secrets
+        run: mkdir -p /tmp/ci-empty-secrets && echo "{}" > /tmp/ci-empty-secrets/secrets.yaml
       - name: Evaluate derivation
         run: nix eval --raw $NIX_FLAGS ${{ matrix.extra_flags }} ".#${{ matrix.attr }}.drvPath"
       - name: Dry-run build (what would be built / fetched)
@@ -94,6 +97,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
       - name: Prepare empty secrets input
-        run: mkdir -p /tmp/ci-empty-secrets
+        run: mkdir -p /tmp/ci-empty-secrets && echo "{}" > /tmp/ci-empty-secrets/secrets.yaml
       - name: Build system closure
         run: nix build --no-link $NIX_FLAGS ".#nixosConfigurations.${{ matrix.host }}.config.system.build.toplevel"

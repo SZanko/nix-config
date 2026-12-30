@@ -1,0 +1,352 @@
+{
+	# Restrict the admin interface to a local unix file socket whose directory
+	# is restricted to caddy:caddy. By default the TCP socket allows arbitrary
+	# modification for any process and user that has access to the local
+	# interface. If admin over TCP is turned on one should make sure
+	# implications are well understood.
+	#admin "unix//run/caddy/admin.socket"
+	log {
+		output file /var/lib/caddy/access.log {
+			roll_size 1gb
+			roll_keep 5
+			roll_keep_for 720h
+		}
+	}
+}
+
+(security-header) {
+	header {
+		# Enable HTTP Strict Transport Security (HSTS)
+		Strict-Transport-Security "max-age=31536000;"
+		# Enable cross-site filter (XSS) and tell browser to block detected attacks
+		?X-XSS-Protection "1; mode=block"
+		# Disallow the site to be rendered within a frame (clickjacking protection)
+		?X-Frame-Options "SAMEORIGIN"
+		# Prevent search engines from indexing
+		X-Robots-Tag "noindex, nofollow"
+		# Disallow sniffing of X-Content-Type-Options
+		X-Content-Type-Options "nosniff"
+		# Server name removing
+		-Server
+		# Remove X-Powered-By (Framework name)
+		-X-Powered-By
+		X-Forwarded-For {http.request.remote.host}
+		# Set Referrer Policy, this is just preference
+		Referrer-Policy "same-origin"
+	}
+}
+
+(auth_vpn_only_common) {
+	import security-header
+	log {
+		output file /var/lib/caddy/auth_vpn.log {
+			roll_size 1gb
+			roll_keep 5
+			roll_keep_for 720h
+		}
+	}
+	@vpnOnly {
+		remote_ip 10.100.0.0/24 fc00::/7 1:c:bad:c0de::/64
+	}
+	handle {
+		respond "Forbidden use the VPN instead. Your IP is: {remote_host}" 403
+	}
+}
+
+auth.szanko.xyz www.auth.szanko.xyz {
+	#reverse_proxy localhost:9000
+	import auth_vpn_only_common
+
+	handle @vpnOnly {
+		reverse_proxy localhost:9000
+	}
+}
+
+#send.szanko.xyz www.send.szanko.xyz {
+#	encode zstd gzip
+#	import security-header
+#
+#	@public method GET HEAD OPTIONS
+#	handle @public {
+#		reverse_proxy localhost:9046 {
+#			header_up X-Real-Ip {remote_host}
+#			header_up X-Http-Version {http.request.proto}
+#		}
+#	}
+#
+#	@upload method POST PUT
+#	handle @upload {
+#		# Variante A: Basic Auth (Passwort-Hash mit `caddy hash-password`)
+#		#basicauth {
+#		#	user JDJhJDEwJExhbmdlcmluZ1NhbXBsZUhBU0g...   # <- Hash hier einsetzen
+#		#}
+#
+#		# (Optional) zusätzlich nur deine IPs erlauben:
+#		# @myip client_ip 203.0.113.4/32 2001:db8::/64
+#		# abort not @myip  # falls IP nicht passt -> 403
+#
+#		@myip client_ip 2001:8a0:7e7a:800:9ce4:6078:f89d:5d9c/64 144.64.139.153/32
+#
+#		reverse_proxy http://localhost:9052
+#	}
+#}
+
+ipm2025.szanko.xyz www.ipm2025.szanko.xyz {
+	encode zstd gzip
+	import security-header
+
+
+	root * /var/lib/caddy/szanko.github.io
+	file_server
+}
+
+#www.jellyfin.szanko.xyz jellyfin.szanko.xyz {
+#	reverse_proxy localhost:8096
+#}
+
+rimgo.localhost rimgo.szanko.xyz www.rimgo.szanko.xyz imgur.szanko.xyz www.imgur.szanko.xyz {
+	encode zstd gzip
+	import security-header
+	log {
+		output file /var/lib/caddy/rimgo.log {
+			roll_size 1gb
+			roll_keep 5
+			roll_keep_for 720h
+		}
+	}
+
+	# Authentik tryout didn't work
+	#route {
+	#	# always forward outpost path to actual outpost
+	#	reverse_proxy /outpost.goauthentik.io/* https://auth.szanko.xyz
+
+	#	# forward authentication to outpost
+	#	forward_auth https://auth.szanko.xyz {
+	#		uri /outpost.goauthentik.io/auth/caddy
+
+	#		# capitalization of the headers is important, otherwise they will be empty
+	#		copy_headers X-Authentik-Username X-Authentik-Groups X-Authentik-Entitlements X-Authentik-Email X-Authentik-Name X-Authentik-Uid X-Authentik-Jwt X-Authentik-Meta-Jwks X-Authentik-Meta-Outpost X-Authentik-Meta-Provider X-Authentik-Meta-App X-Authentik-Meta-Version
+
+	#		# optional, in this config trust all private ranges, should probably be set to the outposts IP
+	#		trusted_proxies private_ranges
+	#	}
+
+	#	# actual site configuration below, for example
+	#	reverse_proxy localhost:9023
+	#}
+
+	reverse_proxy http://localhost:9041 {
+		header_up X-Real-Ip {remote_host}
+		header_up X-Http-Version {http.request.proto}
+	}
+	#reverse_proxy localhost:9023
+}
+
+reddit.localhost redlib.localhost libreddit.szanko.xyz reddit.szanko.xyz www.reddit.szanko.xyz redlib.szanko.xyz redlib.szanko.xyz www.redlib.szanko.xyz {
+	encode zstd gzip
+	import security-header
+	reverse_proxy localhost:9040 {
+	  	header_up -Accept-Encoding 	
+		header_up X-Real-Ip {remote_host}
+		header_up X-Http-Version {http.request.proto}
+	}
+
+	#reverse_proxy localhost:9020
+}
+
+quetre.local quetre.szanko.xyz www.quetre.szanko.xyz quora.szanko.xyz www.quora.szanko.xyz {
+	encode zstd gzip
+	import security-header
+	#reverse_proxy localhost:9021
+	reverse_proxy http://localhost:9044 {
+		header_up X-Real-Ip {remote_host}
+		header_up X-Http-Version {http.request.proto}
+	}
+}
+
+libremdb.szanko.xyz www.libremdb.szanko.xyz imdb.szanko.xyz www.imdb.szanko.xyz {
+	encode zstd gzip
+	import security-header
+	#reverse_proxy localhost:9033
+	reverse_proxy localhost:9043 {
+		header_up X-Real-Ip {remote_host}
+		header_up X-Http-Version {http.request.proto}
+	}
+}
+
+breezewiki.szanko.xyz www.breezewiki.szanko.xyz fandom.szanko.xyz www.fandom.szanko.xyz {
+	encode zstd gzip
+	import security-header
+	reverse_proxy http://localhost:9042 {
+		header_up X-Real-Ip {remote_host}
+		header_up X-Http-Version {http.request.proto}
+	}
+	#reverse_proxy localhost:10416
+}
+
+szanko.xyz www.szanko.xyz {
+	import security-header
+	redir https://szanko.gitlab.io
+}
+
+pocket.szanko.xyz www.pocket.szanko.xyz {
+	encode zstd gzip
+	import auth_vpn_only_common
+	handle @vpnOnly {
+		reverse_proxy localhost:1411
+	}
+}
+
+
+ldap.szanko.xyz www.ldap.szanko.xyz {
+	encode zstd gzip
+	import security-header
+	import auth_vpn_only_common
+	handle @vpnOnly {
+		reverse_proxy localhost:17170
+	}
+
+	#reverse_proxy localhost:6636
+	#reverse_proxy localhost:17170
+}
+
+grocy.szanko.xyz www.grocy.szanko.xyz {
+	encode zstd gzip
+	import security-header
+
+	import auth_vpn_only_common
+
+	handle @vpnOnly {
+		reverse_proxy localhost:9035
+	}
+
+	#reverse_proxy localhost:9035
+	#	root * /var/lib/grocy/public
+	#	encode gzip
+	#	php_fastcgi unix//run/phpfpm/grocy.sock {
+	#		index index.php
+	#	}
+	#	file_server
+	#	#php_fastcgi unix//run/php-fpm/php-fpm.sock
+	#	# Add trailing slash for directory requests
+	#	#@canonicalPath {
+	#	#	file {path}/index.php
+	#	#	not path */
+	#	#}
+	#	#redir @canonicalPath {path}/ 308
+	#	## If the requested file does not exist, try index files
+	#	#@indexFiles file {
+	#	#	try_files {path} {path}/index.php index.php
+	#	#	split_path .php
+	#	#}
+	#	#rewrite @indexFiles {http.matchers.file.relative}
+	#	## Proxy PHP files to the FastCGI responder
+	#	#@phpFiles path *.php
+	#	#reverse_proxy @phpFiles unix//run/php-fpm/php-fpm.sock {
+	#	#	transport fastcgi {
+	#	#		split .php
+	#	#	}
+	#	#}
+}
+
+#speicher.szanko.duckdns.org www.speicher.szanko.duckdns.org {
+#	root * /usr/share/webapps/nextcloud
+#	file_server
+#	php_fastcgi unix//run/php-fpm/php-fpm.sock {
+#		index public.php
+#	}
+#}
+
+#zeit.szanko.duckdns.org www.zeit.szanko.duckdns.org {
+#	root * /usr/share/webapps/nextcloud
+#	file_server
+#	php_fastcgi unix//run/php-fpm/php-fpm.sock
+#}
+
+#downloader.szanko.duckdns.org www.downloader.szanko.duckdns.org {
+#	reverse_proxy localhost:9022
+#}
+
+#pumpsystem.stefan-pc.local pumpsystem.szanko.duckdns.org www.pumpsystem.szanko.duckdns.org {
+#	reverse_proxy localhost:9024
+#}
+#
+#gitea.szanko.duckdns.org git.szanko.duckdns.org www.git.szanko.duckdns.org www.gitea.szanko.duckdns.org {
+#	reverse_proxy localhost:9025
+#}
+#
+#vault.szanko.duckdns.org www.vault.szanko.duckdns.org vault.local {
+#	reverse_proxy localhost:9027
+#	@websockets {
+#		header Connection *Upgrade*
+#		header Upgrade websocket
+#	}
+#	reverse_proxy /notifications/hub @websockets localhost:3012 {
+#		header_up Host " vault.szanko.duckdns.org"
+#	}
+#	respond /admin* "The admin panel is disabled, please configure the 'ADMIN_TOKEN' variable to enable it"
+#}
+#
+#papierlos.szanko.duckdns.org www.papierlos.szanko.duckdns.org {
+#	reverse_proxy localhost:9030
+#}
+#
+#sonarr.szanko.duckdns.org sonarr.local sonarr.speicher.home {
+#	reverse_proxy localhost:8989
+#}
+#
+#radarr.local radarr.speicher.home {
+#	reverse_proxy localhost:8989
+#}
+#
+#prowlarr.local prowlarr.speicher.home prowlarr.szanko.duckdns.org prowlarr.szanko.duckdns.org {
+#	reverse_proxy localhost:9696
+#}
+#
+#kalender.szanko.duckdns.org www.kalender.szanko.duckdns.org {
+#	reverse_proxy localhost:5232
+#}
+
+#adguard.szanko.duckdns.org adguard.speicher.home {
+#	import /etc/caddy/conf.d/caddy_security.conf
+#	reverse_proxy localhost:9028
+#}
+
+#nitter.szanko.duckdns.org www.nitter.szanko.duckdns.org {
+#	import /etc/caddy/conf.d/caddy_security.conf
+#	reverse_proxy localhost:9029
+#}
+
+#pihole.szanko.duckdns.org www.pihole.szanko.duckdns.org {
+#	import /etc/caddy/conf.d/caddy_security.conf
+#	reverse_proxy localhost:9026
+#	#root * /srv/http/pihole
+#	#php_fastcgi unix//run/php-fpm/php-fpm.sock {
+#	#	env SERVER_ADDR pihole.szanko.duckdns.org
+#	#}
+#	#file_server
+#}
+
+# Minecraft doesn't use HTTP so it isn't support by caddy but by xcaddy with this module https://github.com/mholt/caddy-l4
+#mc.vanilla.szanko.duckdns.org:25565 {
+#	#import /etc/caddy/conf.d/caddy_security.conf
+#	reverse_proxy localhost:25565
+#}
+
+#www.zivizeit.szanko.duckdns.org zivizeit.szanko.duckdns.org {
+#	import /etc/caddy/conf.d/caddy_security.conf
+#	reverse_proxy localhost:3000
+#}
+
+#www.instagram.szanko.duckdns.org bibliogram.szanko.duckdns.org instagram.szanko.duckdns.org insta.szanko.duckdns.org {
+#	import /etc/caddy/conf.d/caddy_security.conf
+#	reverse_proxy 10.0.0.235:10407
+#}
+
+#youtube.szanko.duckdns.org invidious.szanko.duckdns.org www.youtube.szanko.duckdns.org {
+#	import /etc/caddy/conf.d/caddy_security.conf
+#	reverse_proxy 10.0.0.236:3000
+#}
+
+# Import additional caddy config files in /etc/caddy/conf.d/
+# import /etc/caddy/conf.d/*

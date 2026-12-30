@@ -4,9 +4,42 @@
 {
   flake.modules.nixos.vpsfree = { lib, ... }: {
     imports = with inputs.self.modules.nixos; [
+      vpsadminos
       system-server
-      redlib
       german
+      caddy
+      quetre
+      breezewiki
+      libremdb
+      healthcheck
+      ntp
+      wireguard-server
+      rosenpass-server
+      dnsmasq
+      anubis
+      fail2ban
+      mosh
+      postgresql
+      lldap
+      pocket-id
+    ];
+
+    # Encrypted secrets file from the `secrets` flake input (copy ~/nixos/secrets/secrets.yaml there)
+    sops = {
+      defaultSopsFile = "${inputs.secrets}/secrets.yaml";
+      defaultSopsFormat = "yaml";
+      age.keyFile = "/root/.config/sops/age/keys.txt";
+    };
+
+    services.caddy.configFile = ./Caddyfile;
+
+    # The VPS was installed on 24.05; keep it so stateful services (e.g. the
+    # PostgreSQL major version on /mnt/export2076) are not silently upgraded.
+    system.stateVersion = lib.mkForce "24.05";
+
+    networking.firewall.allowedTCPPorts = [
+      80
+      443
     ];
 
     time.timeZone = lib.mkDefault "Europe/Vienna";
