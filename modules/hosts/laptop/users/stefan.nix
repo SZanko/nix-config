@@ -9,6 +9,7 @@
       dotnet-dev
       #arduino
       python
+      llm
     ];
 
 

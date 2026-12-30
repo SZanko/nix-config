@@ -21,6 +21,7 @@ let
         pulsemixer
         difftastic
         bat
+        jq
       ];
 
       programs = {
