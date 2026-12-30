@@ -56,17 +56,27 @@ jobs:
           - host: laptop
             attr: nixosConfigurations.laptop.config.system.build.toplevel
           # aarch64-linux; only evaluated and dry-run planned on the x86_64 runner.
+          # nix-on-droid hardcodes the store path of its prebuilt proot-static
+          # binary and turns it into a package via builtins.storePath, which
+          # pure evaluation forbids. Upstream's `nix-on-droid switch` passes
+          # --impure for the same reason; the path itself is fetched from
+          # nix-on-droid.cachix.org (see extra-conf below).
           - host: phone
             attr: nixOnDroidConfigurations.phone.activationPackage
+            extra_flags: --impure
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+        with:
+          extra-conf: |
+            extra-substituters = https://nix-on-droid.cachix.org
+            extra-trusted-public-keys = nix-on-droid.cachix.org-1:56snoMJTXmDRC1Ei24CmKoUqvHJ9XCp+nidK7qkMQrU=
       - name: Prepare empty secrets input
         run: mkdir -p /tmp/ci-empty-secrets
       - name: Evaluate derivation
-        run: nix eval --raw $NIX_FLAGS ".#${{ matrix.attr }}.drvPath"
+        run: nix eval --raw $NIX_FLAGS ${{ matrix.extra_flags }} ".#${{ matrix.attr }}.drvPath"
       - name: Dry-run build (what would be built / fetched)
-        run: nix build --dry-run --no-link $NIX_FLAGS ".#${{ matrix.attr }}"
+        run: nix build --dry-run --no-link $NIX_FLAGS ${{ matrix.extra_flags }} ".#${{ matrix.attr }}"
 
   build:
     name: build ${{ matrix.host }}
