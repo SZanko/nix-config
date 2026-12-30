@@ -27,7 +27,7 @@ let
 in
   {
 
-  flake.modules.nixos.vpsadminos = { lib, config, options, pkgs, ... }: {
+  flake.modules.nixos.vpsadminos = { lib, config, options, pkgs, utils, ... }: {
 
     networking.nameservers = mkDefault nameservers;
     services.resolved = mkDefault { fallbackDns = nameservers; };
